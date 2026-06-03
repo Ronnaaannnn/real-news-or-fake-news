@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SatyaCheck Nepal | Nepali Fake News Detector</title>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Header Section -->
+        <header>
+            <div class="brand-section">
+                <!-- Nepal Mountain / Shield Logo -->
+                <svg viewBox="0 0 100 100" class="brand-logo" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Shield Background -->
+                    <path d="M50 5 L90 22 C90 60 75 85 50 95 C25 85 10 60 10 22 Z" fill="#0C1B33" stroke="#3B82F6" stroke-width="3"/>
+                    <!-- Mountain Back -->
+                    <polygon points="50,25 80,72 20,72" fill="#1E3A8A"/>
+                    <!-- Mountain Front -->
+                    <polygon points="45,35 70,72 20,72" fill="#3B82F6"/>
+                    <!-- Himalayan Peak Shadow -->
+                    <polygon points="35,48 50,72 20,72" fill="#1D4ED8"/>
+                    <!-- Double Triangle Red Flag of Nepal outline on peak -->
+                    <path d="M42 34 L50 24 L50 34 L42 42 L50 32 L50 42 Z" fill="#EF4444"/>
+                    <!-- Small Sun & Moon inside flag shape -->
+                    <circle cx="48" cy="29" r="1.5" fill="white"/>
+                    <circle cx="47" cy="38" r="1.5" fill="white"/>
+                </svg>
+                <div class="brand-names">
+                    <h2>SatyaCheck <span>Nepal</span></h2>
+                    <p>सत्य पत्ता लगाऔं, अफवाह हटाऔं</p>
+                </div>
+            </div>
+            
+            <div class="title-section">
+                <h1>Nepali Fake News <span>Detector</span></h1>
+                <p>AI शक्तिबाट सञ्चालित नेपाली समाचार विश्लेषण प्रणाली</p>
+            </div>
+            
+            <div class="nav-actions">
+                <div class="status-badge">
+                    <div class="status-pulse"></div>
+                    AI Model Status: <span>Online</span>
+                </div>
+                
+                <!-- English / Nepali UI Mode toggle -->
+                <div class="lang-toggle-container">
+                    <button class="lang-btn active" id="lang-en" title="English UI Mode">EN</button>
+                    <button class="lang-btn" id="lang-ne" title="Nepali UI Mode">ने</button>
+                </div>
+                
+                <button class="btn-icon-nav" id="theme-toggle" title="Toggle Dark/Light Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                
+                <a href="/stats" class="btn-icon-nav" title="Model Statistics">
+                    <i class="fa-solid fa-chart-line"></i>
+                </a>
+
+                <a href="https://ronanchhetri.com.np" target="_blank" class="btn-author" title="About Author">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span>About Author</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Dashboard Workspace -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Sidebar (Cheatsheet & History) -->
+            <section class="sidebar">
+                
+                <!-- Romanization helper -->
+                <div class="card">
+                    <div class="card-title">
+                        <span><i class="fa-solid fa-keyboard"></i> रोमनिकरण सहयोगी</span>
+                        <i class="fa-solid fa-copy" id="btn-copy-cs" style="cursor: pointer;" title="Copy Cheatsheet Info"></i>
+                    </div>
+                    
+                    <div class="cheatsheet-header-row">
+                        <span style="font-size: 0.72rem; color: var(--text-secondary);">स्वर र व्यञ्जन सङ्केतहरू:</span>
+                        <button class="btn-cheatsheet-toggle" id="cheatsheet-toggle-view">
+                            <span>Thuprai Examples</span> <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+
+                    <div class="romanization-container">
+                        <div class="romanization-grid" id="cheatsheet-grid">
+                            <!-- Populated in Javascript -->
+                        </div>
+                    </div>
+                    
+                    <a href="#" class="more-examples" id="cheatsheet-view-link">थुपै उदाहरणहरू</a>
+                </div>
+
+                <!-- Recent Analyses log -->
+                <div class="card">
+                    <div class="card-title">
+                        <span><i class="fa-solid fa-history"></i> हालका विश्लेषणहरू</span>
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </div>
+                    
+                    <div class="recent-list" id="recent-analyses-container">
+                        <!-- Rendered via JavaScript -->
+                    </div>
+                    
+                    <a href="#" class="view-all-link" id="btn-view-all-analyses">सबै हेर्नुहोस् →</a>
+                </div>
+
+                <!-- AI Status Info widget -->
+                <div class="card model-status-card">
+                    <div class="model-header">
+                        <i class="fa-solid fa-brain"></i>
+                        <div>
+                            <span style="font-size: 0.85rem; font-weight: 600;">AI Model Status</span>
+                            <div class="model-active-badge">
+                                <i class="fa-solid fa-check-circle"></i> सबै प्रणालीहरू सक्रिय छन्
+                            </div>
+                        </div>
+                    </div>
+                    <div class="model-details">
+                        <p>Model: <strong>NepaliBERT v2.1</strong></p>
+                        <p>Last Updated: आज, 10:30 AM</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Middle Main Panel (Article Input Area) -->
+            <section class="main-workspace">
+                
+                <div class="card" style="flex-grow: 1; display: flex; flex-direction: column;">
+                    
+                    <div class="card-title" style="margin-bottom: 8px;">
+                        <span><i class="fa-solid fa-file-invoice"></i> समाचार इनपुट गर्नुहोस्</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);" id="active-mode-label">Mode: Romanized</span>
+                    </div>
+
+                    <!-- Input Mode Tabs -->
+                    <div class="tabs-container">
+                        <button class="tab-btn active" data-mode="roman" id="tab-roman">
+                            <i class="fa-solid fa-language"></i> A-&gt;क Roman → नेपाली
+                        </button>
+                        <button class="tab-btn" data-mode="direct" id="tab-direct">
+                            <i class="fa-solid fa-pen-clip"></i> Direct नेपाली
+                        </button>
+                        <button class="tab-btn" data-mode="translate" id="tab-translate">
+                            <i class="fa-solid fa-globe"></i> Translate → नेपाली
+                        </button>
+                    </div>
+
+                    <!-- Dynamically shown input fields based on tabs -->
+                    <div style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;">
+                        
+                        <!-- Roman Mode Helper Input -->
+                        <div class="input-row" id="roman-helper-row">
+                            <label for="roman-box-input">Type here (Roman):</label>
+                            <input type="text" id="roman-box-input" placeholder="nepaal sarkaar le... (Space/Enter to convert word)">
+                            <span style="font-size: 0.72rem; color: var(--text-muted);">Space/Enter = convert</span>
+                        </div>
+
+                        <!-- Translate Mode Helper Input -->
+                        <div class="translate-container" id="translate-helper-row" style="display: none;">
+                            <div class="translate-box">
+                                <textarea id="english-box-input" placeholder="Type or paste English news article text here..."></textarea>
+                                <button class="btn-translate-trigger" id="btn-translate-action">
+                                    <i class="fa-solid fa-language"></i>
+                                    <span>Translate<br>→ नेपाली</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Primary Nepali Text Input -->
+                    <div class="main-textarea-container">
+                        <textarea class="main-textarea" id="nepali-news-textarea" placeholder="नेपाली समाचार यहाँ लेख्नुहोस् वा टाँस्नुहोस्..."></textarea>
+                        <div class="char-counter" id="char-counter-badge">0/5000</div>
+                    </div>
+
+                    <div class="input-tip">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>टिप: स्पष्ट र पूर्ण समाचार लेख्नुहोस् उत्तम परिणामको लागि</span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button class="btn-analyse" id="btn-analyse-news">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <div class="btn-content-flex">
+                                <span style="font-size: 0.95rem;">विश्लेषण गर्नुहोस्</span>
+                                <span class="btn-label-subtext">AI द्वारा समाचार विश्लेषण</span>
+                            </div>
+                        </button>
+                        
+                        <button class="btn-clear" id="btn-clear-news">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <div class="btn-content-flex">
+                                <span>खाली गर्नुहोस्</span>
+                                <span class="btn-label-subtext">सबै सामग्री हटाउनुहोस्</span>
+                            </div>
+                        </button>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Right Panel (AI Predictions Details) -->
+            <section class="results-workspace">
+                
+                <div class="card" style="height: 100%; display: flex; flex-direction: column; gap: 14px;">
+                    
+                    <div class="result-header">
+                        <h3>AI विश्लेषण परिणाम</h3>
+                        <div class="time-taken" id="analysis-time-badge">⏱️ विश्लेषण समय: -- सेकेन्ड</div>
+                    </div>
+
+                    <!-- Placeholder Screen when no analyses ran -->
+                    <div class="result-placeholder" id="results-placeholder-screen">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <p style="font-size: 0.95rem; font-weight: 500;">विश्लेषण विवरण यहाँ देखिनेछ</p>
+                        <p style="font-size: 0.8rem; max-width: 250px;">बायाँपट्टी समाचार लेखेर "विश्लेषण गर्नुहोस्" बटन थिच्नुहोस्।</p>
+                    </div>
+
+                    <!-- Active Results container (hidden by default) -->
+                    <div id="results-active-screen" style="display: none; flex-direction: column; gap: 14px;">
+                        
+                        <!-- Verdict Card banner -->
+                        <div class="verdict-card" id="verdict-banner">
+                            <div class="verdict-icon" id="verdict-icon-container">
+                                <i class="fa-solid fa-shield-check"></i>
+                            </div>
+                            <div class="verdict-info">
+                                <h4 id="verdict-title">REAL NEWS ✔</h4>
+                                <p id="verdict-subtitle">यो समाचार वास्तविक देखिन्छ</p>
+                            </div>
+                        </div>
+
+                        <!-- Gauge/Probabilities row -->
+                        <div class="metrics-row">
+                            
+                            <!-- Progress ratio bars -->
+                            <div class="real-fake-prob-container">
+                                <div class="prob-title">वास्तविक vs झुठो सम्भाव्यता</div>
+                                <div class="prob-bar-wrapper">
+                                    <div class="prob-bar-fill real" id="prob-bar-real" style="width: 50%;"></div>
+                                    <div class="prob-bar-fill fake" id="prob-bar-fake" style="width: 50%;"></div>
+                                </div>
+                                <div class="prob-labels">
+                                    <span class="real-label" id="prob-real-label">50% वास्तविक समाचार</span>
+                                    <span class="fake-label" id="prob-fake-label">50% झुठो समाचार</span>
+                                </div>
+                            </div>
+
+                            <!-- Circular Gauge Confidence score -->
+                            <div class="gauge-card">
+                                <div class="gauge-svg">
+                                    <svg viewBox="0 0 100 100">
+                                        <circle class="gauge-track" cx="50" cy="50" r="42"/>
+                                        <circle class="gauge-fill" id="confidence-gauge-circle" cx="50" cy="50" r="42" stroke-dasharray="263.8" stroke-dashoffset="131.9"/>
+                                    </svg>
+                                    <div class="gauge-text">
+                                        <div class="gauge-val" id="confidence-percentage">96%</div>
+                                        <div style="font-size: 0.6rem; color: var(--text-secondary); text-transform: uppercase;">विश्वास स्कोर</div>
+                                    </div>
+                                </div>
+                                <div class="gauge-label" id="confidence-evaluation">अत्यधिक विश्वास</div>
+                            </div>
+
+                        </div>
+
+                        <!-- 4 Core Sub-Metrics Grid -->
+                        <div class="submetrics-grid">
+                            
+                            <!-- Metric 1: Risk meter -->
+                            <div class="submetric-card">
+                                <div class="submetric-header">
+                                    <i class="fa-solid fa-gauge-high"></i>
+                                    <span>Risk Meter</span>
+                                </div>
+                                <div class="submetric-body">
+                                    <div class="submetric-val"><span id="metric-risk-val">4</span><span>/100</span></div>
+                                    <div class="submetric-desc" id="metric-risk-desc">धेरै कम जोखिम</div>
+                                </div>
+                                <div class="risk-meter-container">
+                                    <div class="risk-meter-fill" id="metric-risk-bar"></div>
+                                </div>
+                            </div>
+
+                            <!-- Metric 2: Source Credibility -->
+                            <div class="submetric-card">
+                                <div class="submetric-header">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <span>Credibility</span>
+                                </div>
+                                <div class="submetric-body">
+                                    <div class="submetric-val"><span id="metric-cred-val">88</span><span>/100</span></div>
+                                    <div class="submetric-desc" id="metric-cred-desc">विश्वसनीय स्रोत</div>
+                                </div>
+                            </div>
+
+                            <!-- Metric 3: Emotional Manipulation -->
+                            <div class="submetric-card">
+                                <div class="submetric-header">
+                                    <i class="fa-solid fa-brain"></i>
+                                    <span>Emotion</span>
+                                </div>
+                                <div class="submetric-body">
+                                    <div class="submetric-val"><span id="metric-emotion-val">12</span><span>/100</span></div>
+                                    <div class="submetric-desc" id="metric-emotion-desc">कम प्रभाव</div>
+                                </div>
+                            </div>
+
+                            <!-- Metric 4: Sensationalism Alert -->
+                            <div class="submetric-card">
+                                <div class="submetric-header">
+                                    <i class="fa-solid fa-bullhorn"></i>
+                                    <span>Sensation</span>
+                                </div>
+                                <div class="submetric-body">
+                                    <div class="submetric-val"><span id="metric-sensation-val">8</span><span>/100</span></div>
+                                    <div class="submetric-desc" id="metric-sensation-desc">कम सनसनी</div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Category Selector Grid -->
+                        <div class="category-selection-container">
+                            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">समाचार श्रेणी</div>
+                            <div class="category-badges-row">
+                                <div class="category-icon-badge" id="cat-badge-politics" data-cat="politics">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                    <span>राजनीति</span>
+                                </div>
+                                <div class="category-icon-badge" id="cat-badge-economy" data-cat="economy">
+                                    <i class="fa-solid fa-coins"></i>
+                                    <span>अर्थतन्त्र</span>
+                                </div>
+                                <div class="category-icon-badge" id="cat-badge-health" data-cat="health">
+                                    <i class="fa-solid fa-heart-pulse"></i>
+                                    <span>स्वास्थ्य</span>
+                                </div>
+                                <div class="category-icon-badge" id="cat-badge-technology" data-cat="technology">
+                                    <i class="fa-solid fa-microchip"></i>
+                                    <span>प्रविधि</span>
+                                </div>
+                                <div class="category-icon-badge" id="cat-badge-sports" data-cat="sports">
+                                    <i class="fa-solid fa-trophy"></i>
+                                    <span>खेलकुद</span>
+                                </div>
+                            </div>
+                            <div class="category-detected-desc">
+                                <span>पत्ता लागेको श्रेणी:</span>
+                                <span class="cat-highlight" id="detected-cat-name">—</span>
+                                <span>|</span>
+                                <span>विश्वास:</span>
+                                <span class="cat-conf-highlight" id="detected-cat-conf">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Keywords NLP clouds -->
+                        <div class="keywords-container">
+                            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">NLP Keywords Analysis</div>
+                            
+                            <div class="keywords-cloud" id="nlp-keywords-cloud">
+                                <!-- Generated tags here -->
+                            </div>
+                            
+                            <div class="kw-footer">
+                                <span>कुल कीवर्डहरू: <strong id="kw-total-count">0</strong></span>
+                                <span>महत्त्वपूर्ण कीवर्डहरू: <strong id="kw-important-count">0</strong> <span class="star-count">⭐</span></span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+            
+        </main>
+
+        <!-- Bottom Warning Shield Notice & Safety Credits Footer -->
+        <footer class="safety-notice-footer">
+            <div class="safety-notice">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>सत्य सूचना, सुरक्षित समाज। यो AI प्रणालीले समाचारको विश्लेषण मात्र गर्छ, अन्तिम निर्णय प्रयोगकर्ताको हो। संदिग्ध समाचारलाई प्रमाणित स्रोतबाट जाँच गर्नुहोस्।</span>
+            </div>
+            
+            <div class="safety-credit">
+                <span>Powered by AI · Built for Nepal</span>
+                <img src="https://flagcdn.com/w40/np.png" alt="Nepal Flag" class="nepal-flag">
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Script triggers -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
